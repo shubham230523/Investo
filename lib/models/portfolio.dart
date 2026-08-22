@@ -1,18 +1,16 @@
 import 'holding.dart';
+import '../services/portfolio_calculator.dart';
 
 class Portfolio {
   final List<Holding> holdings;
 
   const Portfolio({required this.holdings});
 
-  double get totalInvestedValue =>
-      holdings.fold(0, (sum, holding) => sum + holding.investedValue);
+  double get totalInvestedValue => PortfolioCalculator.calculateTotalInvestedValue(holdings);
 
-  double get totalCurrentValue =>
-      holdings.fold(0, (sum, holding) => sum + holding.currentValue);
+  double get totalCurrentValue => PortfolioCalculator.calculateTotalCurrentValue(holdings);
 
-  double get totalReturns => totalCurrentValue - totalInvestedValue;
+  double get totalReturns => PortfolioCalculator.calculateProfitLoss(totalCurrentValue, totalInvestedValue);
 
-  double get totalReturnsPercentage =>
-      totalInvestedValue == 0 ? 0 : (totalReturns / totalInvestedValue) * 100;
+  double get totalReturnsPercentage => PortfolioCalculator.calculateProfitLossPercentage(totalReturns, totalInvestedValue);
 }

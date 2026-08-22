@@ -36,8 +36,26 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
     }
   }
 
+  Future<bool> register(String name, String email, String password) async {
+    state = const AsyncValue.loading();
+    final user = await _repository.register(name, email, password);
+    if (user != null) {
+      state = AsyncValue.data(user);
+      return true;
+    } else {
+      state = const AsyncValue.data(null);
+      return false;
+    }
+  }
+
   Future<void> logout() async {
     await _repository.logout();
     state = const AsyncValue.data(null);
+  }
+
+  void updateBalance(double newBalance) {
+    if (state.hasValue && state.value != null) {
+      state = AsyncValue.data(state.value!.copyWith(balance: newBalance));
+    }
   }
 }

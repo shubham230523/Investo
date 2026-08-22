@@ -1,4 +1,5 @@
 import 'stock.dart';
+import '../services/portfolio_calculator.dart';
 
 class Holding {
   final Stock stock;
@@ -11,8 +12,12 @@ class Holding {
     required this.averageBuyPrice,
   });
 
-  double get investedValue => quantity * averageBuyPrice;
-  double get currentValue => quantity * stock.currentPrice;
-  double get totalReturns => currentValue - investedValue;
-  double get returnsPercentage => (totalReturns / investedValue) * 100;
+  double get investedValue => PortfolioCalculator.calculateInvestedValue(quantity, averageBuyPrice);
+  double get currentValue => PortfolioCalculator.calculateCurrentValue(quantity, stock.currentPrice);
+  double get totalReturns => PortfolioCalculator.calculateProfitLoss(currentValue, investedValue);
+  double get returnsPercentage => PortfolioCalculator.calculateProfitLossPercentage(totalReturns, investedValue);
+  
+  // Explicit names as requested
+  double get pnl => totalReturns;
+  double get pnlPercentage => returnsPercentage;
 }

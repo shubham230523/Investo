@@ -22,7 +22,6 @@ import '../../features/stock_details/buy_stock_screen.dart';
 import '../../features/stock_details/sell_stock_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
-final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -41,56 +40,78 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         builder: (context, state) => const LoginScreen(),
       ),
-      ShellRoute(
-        navigatorKey: _shellNavigatorKey,
-        builder: (context, state, child) {
-          return MainShell(child: child);
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShell(navigationShell: navigationShell);
         },
-        routes: [
-          GoRoute(
-            path: '/home',
-            builder: (context, state) => const HomeScreen(),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
           ),
-          GoRoute(
-            path: '/markets',
-            builder: (context, state) => const MarketsScreen(),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/markets',
+                builder: (context, state) => const MarketsScreen(),
+              ),
+            ],
           ),
-          GoRoute(
-            path: '/search',
-            builder: (context, state) => const SearchScreen(),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/search',
+                builder: (context, state) => const SearchScreen(),
+              ),
+            ],
           ),
-          GoRoute(
-            path: '/portfolio',
-            builder: (context, state) => const PortfolioScreen(),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/portfolio',
+                builder: (context, state) => const PortfolioScreen(),
+              ),
+            ],
           ),
-          GoRoute(
-            path: '/profile',
-            builder: (context, state) => const ProfileScreen(),
-          ),
-          GoRoute(
-            path: '/settings',
-            builder: (context, state) => const SettingsScreen(),
-          ),
-          GoRoute(
-            path: '/watchlist',
-            builder: (context, state) => const WatchlistScreen(),
-          ),
-          GoRoute(
-            path: '/orders',
-            builder: (context, state) => const OrdersScreen(),
-          ),
-          GoRoute(
-            path: '/transactions',
-            builder: (context, state) => const TransactionsScreen(),
-          ),
-          GoRoute(
-            path: '/notifications',
-            builder: (context, state) => const NotificationsScreen(),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'watchlist',
+                    builder: (context, state) => const WatchlistScreen(),
+                  ),
+                  GoRoute(
+                    path: 'orders',
+                    builder: (context, state) => const OrdersScreen(),
+                  ),
+                  GoRoute(
+                    path: 'transactions',
+                    builder: (context, state) => const TransactionsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'notifications',
+                    builder: (context, state) => const NotificationsScreen(),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
       GoRoute(
         path: '/stock/:symbol',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final symbol = state.pathParameters['symbol'] ?? '';
           return StockDetailsScreen(stockSymbol: symbol);
@@ -98,6 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/orders/:id',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
           return OrderDetailsScreen(orderId: id);
@@ -105,6 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/buy/:symbol',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final symbol = state.pathParameters['symbol'] ?? '';
           return BuyStockScreen(stockSymbol: symbol);
@@ -112,6 +135,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/sell/:symbol',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final symbol = state.pathParameters['symbol'] ?? '';
           return SellStockScreen(stockSymbol: symbol);

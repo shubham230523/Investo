@@ -12,10 +12,24 @@ class MockAuthRepository implements AuthRepository {
     // Simulate API delay
     await Future.delayed(const Duration(seconds: 1));
 
-    if (email == 'alex@example.com' && password == 'password') {
+    // Simple mock logic: any valid-looking email and password works for demo
+    if (email.contains('@') && password.length >= 6) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_isLoggedInKey, true);
       return MockData.demoUser;
+    }
+    return null;
+  }
+
+  @override
+  Future<User?> register(String name, String email, String password) async {
+    // Simulate API delay
+    await Future.delayed(const Duration(seconds: 1));
+
+    if (email.contains('@') && password.length >= 6) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_isLoggedInKey, true);
+      return User(id: 'user_new', name: name, email: email);
     }
     return null;
   }

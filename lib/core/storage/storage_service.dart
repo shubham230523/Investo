@@ -17,6 +17,22 @@ class StorageService {
   bool getBool(String key, {bool defaultValue = false}) {
     return _prefs.getBool(key) ?? defaultValue;
   }
+
+  Future<void> setStringList(String key, List<String> value) async {
+    await _prefs.setStringList(key, value);
+  }
+
+  List<String> getStringList(String key, {List<String> defaultValue = const []}) {
+    return _prefs.getStringList(key) ?? defaultValue;
+  }
+
+  Future<void> setString(String key, String value) async {
+    await _prefs.setString(key, value);
+  }
+
+  String? getString(String key) {
+    return _prefs.getString(key);
+  }
 }
 
 final storageServiceProvider = Provider<StorageService>((ref) {
