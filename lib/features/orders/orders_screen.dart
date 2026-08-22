@@ -4,6 +4,7 @@ import '../../app/providers/trade_provider.dart';
 import '../../models/order.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/widgets/empty_widget.dart';
+import '../../core/utils/responsive_layout.dart';
 import './widgets/order_tile.dart';
 
 class OrdersScreen extends ConsumerWidget {
@@ -26,24 +27,27 @@ class OrdersScreen extends ConsumerWidget {
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
-            _OrdersList(
-              orders: orders.where((o) => o.status == OrderStatus.pending).toList(),
-              emptyTitle: 'No Open Orders',
-              emptyMessage: 'You have no active pending orders at the moment.',
-            ),
-            _OrdersList(
-              orders: orders.where((o) => o.status == OrderStatus.completed).toList(),
-              emptyTitle: 'No Completed Orders',
-              emptyMessage: 'Your completed trades will appear here.',
-            ),
-            _OrdersList(
-              orders: orders.where((o) => o.status == OrderStatus.cancelled || o.status == OrderStatus.failed).toList(),
-              emptyTitle: 'No History',
-              emptyMessage: 'Cancelled or failed orders will be listed here.',
-            ),
-          ],
+        body: MaxWidthContainer(
+          maxWidth: 800,
+          child: TabBarView(
+            children: [
+              _OrdersList(
+                orders: orders.where((o) => o.status == OrderStatus.pending).toList(),
+                emptyTitle: 'No Open Orders',
+                emptyMessage: 'You have no active pending orders at the moment.',
+              ),
+              _OrdersList(
+                orders: orders.where((o) => o.status == OrderStatus.completed).toList(),
+                emptyTitle: 'No Completed Orders',
+                emptyMessage: 'Your completed trades will appear here.',
+              ),
+              _OrdersList(
+                orders: orders.where((o) => o.status == OrderStatus.cancelled || o.status == OrderStatus.failed).toList(),
+                emptyTitle: 'No History',
+                emptyMessage: 'Cancelled or failed orders will be listed here.',
+              ),
+            ],
+          ),
         ),
       ),
     );

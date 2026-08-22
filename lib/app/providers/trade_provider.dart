@@ -5,15 +5,20 @@ import '../../models/order.dart';
 import '../../models/transaction.dart';
 import '../../models/notification.dart';
 import '../../services/order_repository.dart';
+import '../../services/transaction_repository.dart';
 import '../../mock/mock_order_repository.dart';
-import '../../mock/mock_stock_repository.dart';
+import '../../mock/mock_transaction_repository.dart';
 import 'auth_provider.dart';
 import 'stock_provider.dart';
-
+import 'notification_provider.dart';
 import '../../core/storage/storage_service.dart';
 
 final orderRepositoryProvider = Provider<OrderRepository>((ref) {
   return MockOrderRepository(ref.watch(storageServiceProvider));
+});
+
+final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
+  return MockTransactionRepository(ref.watch(storageServiceProvider));
 });
 
 final ordersProvider = StateNotifierProvider<OrdersNotifier, List<Order>>((ref) {
@@ -53,26 +58,22 @@ class OrdersNotifier extends StateNotifier<List<Order>> {
 }
 
 final transactionsProvider = StateNotifierProvider<TransactionsNotifier, List<Transaction>>((ref) {
-  return TransactionsNotifier();
+  return TransactionsNotifier(ref.watch(transactionRepositoryProvider));
 });
 
 class TransactionsNotifier extends StateNotifier<List<Transaction>> {
-  TransactionsNotifier() : super([]);
-
-  void addTransaction(Transaction transaction) {
-    state = [transaction, ...state];
+  final TransactionRepository _repository;
+  TransactionsNotifier(this._repository) : super([]) {
+    _loadTransactions();
   }
-}
 
-final notificationsProvider = StateNotifierProvider<NotificationsNotifier, List<AppNotification>>((ref) {
-  return NotificationsNotifier();
-});
+  Future<void> _loadTransactions() async {
+    state = await _repository.getTransactions();
+  }
 
-class NotificationsNotifier extends StateNotifier<List<AppNotification>> {
-  NotificationsNotifier() : super([]);
-
-  void addNotification(AppNotification notification) {
-    state = [notification, ...state];
+  Future<void> addTransaction(Transaction transaction) async {
+    state = [transaction, ...state];
+    await _repository.addTransaction(transaction);
   }
 }
 
@@ -121,27 +122,28 @@ class TradeExecutionService {
 
       // 4. Update Holdings
       final stockRepo = _ref.read(stockRepositoryProvider);
-      if (stockRepo is MockStockRepository) {
-        await stockRepo.addHolding(symbol, quantity, price);
-      }
+      await stockRepo.addHolding(symbol, quantity, price);
       _ref.invalidate(holdingsProvider);
       
       // 5. Create Transaction
-      _ref.read(transactionsProvider.notifier).addTransaction(Transaction(
+      await _ref.read(transactionsProvider.notifier).addTransaction(Transaction(
         id: const Uuid().v4(),
         title: 'Buy $symbol',
         description: 'Purchased $quantity shares of $symbol',
         amount: totalCost,
+        quantity: quantity,
+        stockSymbol: symbol,
         type: TransactionType.buy,
         timestamp: DateTime.now(),
       ));
 
       // 6. Create Notification
-      _ref.read(notificationsProvider.notifier).addNotification(AppNotification(
+      await _ref.read(notificationsProvider.notifier).addNotification(AppNotification(
         id: const Uuid().v4(),
         title: 'Order Executed',
         message: 'Your buy order for $quantity shares of $symbol has been completed.',
         timestamp: DateTime.now(),
+        type: NotificationType.orderExecuted,
       ));
     });
   }
@@ -184,27 +186,28 @@ class TradeExecutionService {
 
       // 4. Update Holdings
       final stockRepo = _ref.read(stockRepositoryProvider);
-      if (stockRepo is MockStockRepository) {
-        await stockRepo.removeHolding(symbol, quantity);
-      }
+      await stockRepo.removeHolding(symbol, quantity);
       _ref.invalidate(holdingsProvider);
 
       // 5. Create Transaction
-      _ref.read(transactionsProvider.notifier).addTransaction(Transaction(
+      await _ref.read(transactionsProvider.notifier).addTransaction(Transaction(
             id: const Uuid().v4(),
             title: 'Sell $symbol',
             description: 'Sold $quantity shares of $symbol',
             amount: totalProceeds,
+            quantity: quantity,
+            stockSymbol: symbol,
             type: TransactionType.sell,
             timestamp: DateTime.now(),
           ));
 
       // 6. Create Notification
-      _ref.read(notificationsProvider.notifier).addNotification(AppNotification(
+      await _ref.read(notificationsProvider.notifier).addNotification(AppNotification(
             id: const Uuid().v4(),
             title: 'Order Executed',
             message: 'Your sell order for $quantity shares of $symbol has been completed.',
             timestamp: DateTime.now(),
+            type: NotificationType.orderExecuted,
           ));
     });
   }

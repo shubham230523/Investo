@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stockx/models/order.dart';
+import 'package:stockx/models/transaction.dart';
 
 void main() {
   group('Order Model Tests', () {
@@ -95,6 +96,43 @@ void main() {
       expect(fromJson.side, order.side);
       expect(fromJson.createdAt.toIso8601String(), order.createdAt.toIso8601String());
       expect(fromJson.executedAt?.toIso8601String(), order.executedAt?.toIso8601String());
+    });
+  });
+
+  group('Transaction Model Tests', () {
+    test('Transaction should create with correct values', () {
+      final now = DateTime.now();
+      final tx = Transaction(
+        id: 'tx1',
+        title: 'Buy RELIANCE',
+        amount: 25000,
+        quantity: 10,
+        stockSymbol: 'RELIANCE',
+        type: TransactionType.buy,
+        timestamp: now,
+      );
+
+      expect(tx.id, 'tx1');
+      expect(tx.type, TransactionType.buy);
+      expect(tx.status, TransactionStatus.completed);
+    });
+
+    test('Transaction should serialize to and from JSON', () {
+      final now = DateTime.now();
+      final tx = Transaction(
+        id: 'tx_json',
+        title: 'Dividend',
+        amount: 500,
+        type: TransactionType.dividend,
+        timestamp: now,
+      );
+
+      final json = tx.toJson();
+      final fromJson = Transaction.fromJson(json);
+
+      expect(fromJson.id, tx.id);
+      expect(fromJson.type, tx.type);
+      expect(fromJson.timestamp.toIso8601String(), tx.timestamp.toIso8601String());
     });
   });
 }

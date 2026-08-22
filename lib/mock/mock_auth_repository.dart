@@ -29,7 +29,7 @@ class MockAuthRepository implements AuthRepository {
     if (email.contains('@') && password.length >= 6) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_isLoggedInKey, true);
-      return User(id: 'user_new', name: name, email: email);
+      return User(id: 'user_new', name: name, email: email, mobile: '+91 0000000000', kycStatus: KYCStatus.notStarted);
     }
     return null;
   }

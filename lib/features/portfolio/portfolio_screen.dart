@@ -8,6 +8,7 @@ import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
 import '../../core/widgets/empty_widget.dart';
+import '../../core/utils/responsive_layout.dart';
 import './widgets/portfolio_header.dart';
 import './widgets/portfolio_chart.dart';
 import './widgets/allocation_section.dart';
@@ -41,34 +42,77 @@ class PortfolioScreen extends ConsumerWidget {
             );
           }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PortfolioHeader(portfolio: portfolio),
-                const SizedBox(height: 32),
-                const PortfolioChart(),
-                const SizedBox(height: 32),
-                AllocationSection(
-                  portfolio: portfolio,
-                  service: portfolioService,
-                ),
-                const SizedBox(height: 32),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          return MaxWidthContainer(
+            child: ResponsiveLayout(
+              mobile: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Your Holdings', style: AppTypography.h3),
-                    Text(
-                      '${portfolio.holdings.length} Stocks',
-                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                    PortfolioHeader(portfolio: portfolio),
+                    const SizedBox(height: 32),
+                    const PortfolioChart(),
+                    const SizedBox(height: 32),
+                    AllocationSection(
+                      portfolio: portfolio,
+                      service: portfolioService,
                     ),
+                    const SizedBox(height: 32),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Your Holdings', style: AppTypography.h3),
+                        Text(
+                          '${portfolio.holdings.length} Stocks',
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    ...portfolio.holdings.map((holding) => HoldingListItem(holding: holding)),
+                    const SizedBox(height: 32),
                   ],
                 ),
-                const SizedBox(height: 16),
-                ...portfolio.holdings.map((holding) => HoldingListItem(holding: holding)),
-                const SizedBox(height: 32),
-              ],
+              ),
+              desktop: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.l),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PortfolioHeader(portfolio: portfolio),
+                          const SizedBox(height: 32),
+                          const PortfolioChart(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    flex: 2,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.l),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AllocationSection(
+                            portfolio: portfolio,
+                            service: portfolioService,
+                          ),
+                          const SizedBox(height: 32),
+                          Text('Your Holdings', style: AppTypography.h3),
+                          const SizedBox(height: 16),
+                          ...portfolio.holdings.map((holding) => HoldingListItem(holding: holding)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

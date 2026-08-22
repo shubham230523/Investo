@@ -8,6 +8,7 @@ import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
+import '../../core/utils/responsive_layout.dart';
 import '../../models/stock.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -46,9 +47,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       appBar: AppBar(
         title: const Text('Search'),
       ),
-      body: Column(
-        children: [
-          Padding(
+      body: MaxWidthContainer(
+        maxWidth: 800,
+        child: Column(
+          children: [
+            Padding(
             padding: const EdgeInsets.all(AppSpacing.m),
             child: SearchBar(
               controller: _searchController,
@@ -74,7 +77,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildInitialView(List<String> recent, bool isDark) {

@@ -11,12 +11,18 @@ import '../../features/markets/markets_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/portfolio/portfolio_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/profile/price_alerts_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/watchlist/watchlist_screen.dart';
 import '../../features/orders/orders_screen.dart';
 import '../../features/orders/order_details_screen.dart';
 import '../../features/transactions/transactions_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
+import '../../features/markets/news_details_screen.dart';
+import '../../features/markets/ipo_list_screen.dart';
+import '../../features/markets/ipo_details_screen.dart';
+import '../../features/markets/mutual_fund_list_screen.dart';
+import '../../features/markets/mutual_fund_details_screen.dart';
 import '../../features/stock_details/stock_details_screen.dart';
 import '../../features/stock_details/buy_stock_screen.dart';
 import '../../features/stock_details/sell_stock_screen.dart';
@@ -103,6 +109,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'notifications',
                     builder: (context, state) => const NotificationsScreen(),
                   ),
+                  GoRoute(
+                    path: 'alerts',
+                    builder: (context, state) => const PriceAlertsScreen(),
+                  ),
                 ],
               ),
             ],
@@ -139,6 +149,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final symbol = state.pathParameters['symbol'] ?? '';
           return SellStockScreen(stockSymbol: symbol);
+        },
+      ),
+      GoRoute(
+        path: '/news/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return NewsDetailsScreen(newsId: id);
+        },
+      ),
+      GoRoute(
+        path: '/ipo',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const IPOListScreen(),
+      ),
+      GoRoute(
+        path: '/ipo/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return IPODetailsScreen(ipoId: id);
+        },
+      ),
+      GoRoute(
+        path: '/mutual-funds',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MutualFundListScreen(),
+      ),
+      GoRoute(
+        path: '/mutual-fund/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return MutualFundDetailsScreen(fundId: id);
         },
       ),
     ],

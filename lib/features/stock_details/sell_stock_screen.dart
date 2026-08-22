@@ -11,6 +11,7 @@ import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
+import '../../core/utils/responsive_layout.dart';
 
 class SellStockScreen extends ConsumerStatefulWidget {
   final String stockSymbol;
@@ -118,28 +119,31 @@ class _SellStockScreenState extends ConsumerState<SellStockScreen> {
               appBar: AppBar(
                 title: Text('Sell ${stock.symbol}'),
               ),
-              body: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.m),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildStockHeader(stock),
-                    const SizedBox(height: 32),
-                    _buildHoldingInfo(availableQty),
-                    const SizedBox(height: 32),
-                    _buildOrderForm(stock.currentPrice),
-                    const SizedBox(height: 32),
-                    _buildSummary(),
-                    const SizedBox(height: 48),
-                    ElevatedButton(
-                      onPressed: availableQty > 0 ? () => _placeOrder(stock.currentPrice, availableQty) : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.stockDown,
-                        minimumSize: const Size.fromHeight(56),
+              body: MaxWidthContainer(
+                maxWidth: 600,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.m),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildStockHeader(stock),
+                      const SizedBox(height: 32),
+                      _buildHoldingInfo(availableQty),
+                      const SizedBox(height: 32),
+                      _buildOrderForm(stock.currentPrice),
+                      const SizedBox(height: 32),
+                      _buildSummary(),
+                      const SizedBox(height: 48),
+                      ElevatedButton(
+                        onPressed: availableQty > 0 ? () => _placeOrder(stock.currentPrice, availableQty) : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.stockDown,
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        child: const Text('SELL'),
                       ),
-                      child: const Text('SELL'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );

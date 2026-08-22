@@ -20,4 +20,20 @@ class Holding {
   // Explicit names as requested
   double get pnl => totalReturns;
   double get pnlPercentage => returnsPercentage;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'stock': stock.toJson(),
+      'quantity': quantity,
+      'averageBuyPrice': averageBuyPrice,
+    };
+  }
+
+  factory Holding.fromJson(Map<String, dynamic> json) {
+    return Holding(
+      stock: Stock.fromJson(json['stock'] as Map<String, dynamic>),
+      quantity: (json['quantity'] as num).toDouble(),
+      averageBuyPrice: (json['averageBuyPrice'] as num).toDouble(),
+    );
+  }
 }

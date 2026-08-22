@@ -8,6 +8,7 @@ import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
 import '../../core/widgets/empty_widget.dart';
+import '../../core/utils/responsive_layout.dart';
 import '../../models/stock.dart';
 import '../../models/watchlist.dart';
 
@@ -77,9 +78,12 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> with TickerPr
               title: 'No Watchlists',
               message: 'Create a watchlist to track your favorite stocks.',
             )
-          : TabBarView(
-              controller: _tabController,
-              children: watchlists.map((wl) => _WatchlistStocksList(watchlist: wl)).toList(),
+          : MaxWidthContainer(
+              maxWidth: 800,
+              child: TabBarView(
+                controller: _tabController,
+                children: watchlists.map((wl) => _WatchlistStocksList(watchlist: wl)).toList(),
+              ),
             ),
     );
   }

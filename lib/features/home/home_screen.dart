@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers/auth_provider.dart';
 import '../../app/providers/stock_provider.dart';
 import '../../app/providers/watchlist_provider.dart';
+import '../../app/providers/notification_provider.dart';
+import '../../app/providers/news_provider.dart';
+import '../../app/providers/ipo_provider.dart';
+import '../../app/providers/mutual_fund_provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_radius.dart';
@@ -14,6 +18,7 @@ import 'widgets/portfolio_summary_card.dart';
 import 'widgets/market_index_card.dart';
 import 'widgets/stock_mini_card.dart';
 import 'widgets/section_header.dart';
+import '../../core/utils/responsive_layout.dart';
 import '../../models/stock.dart';
 import '../../models/news_article.dart';
 import '../../models/ipo.dart';
@@ -32,14 +37,16 @@ class HomeScreen extends ConsumerWidget {
     final watchlistAsync = watchlists.isNotEmpty 
         ? ref.watch(watchlistStocksProvider(watchlists.first.id))
         : const AsyncValue.data(<Stock>[]);
-    final newsAsync = ref.watch(newsProvider);
-    final iposAsync = ref.watch(iposProvider);
-    final fundsAsync = ref.watch(mutualFundsProvider);
+    final newsAsync = ref.watch(newsListProvider);
+    final iposAsync = ref.watch(ipoListProvider);
+    final fundsAsync = ref.watch(mutualFundListProvider);
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // Header
+      body: MaxWidthContainer(
+        child: CustomScrollView(
+          slivers: [
+            // Header
           SliverAppBar(
             floating: true,
             pinned: true,
@@ -72,9 +79,39 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.notifications_none_rounded),
-                onPressed: () => context.push('/profile/notifications'),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.notifications_none_rounded),
+                    onPressed: () => context.push('/profile/notifications'),
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      right: 12,
+                      top: 12,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: AppColors.error,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 12,
+                          minHeight: 12,
+                        ),
+                        child: Text(
+                          unreadCount > 9 ? '9+' : unreadCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 7,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(width: 8),
             ],
@@ -195,7 +232,10 @@ class HomeScreen extends ConsumerWidget {
                 iposAsync.when(
                   data: (ipos) => Column(
                     children: [
-                      const SectionHeader(title: 'Upcoming IPOs'),
+                      SectionHeader(
+                        title: 'Upcoming IPOs',
+                        onActionPressed: () => context.push('/ipo'),
+                      ),
                       const SizedBox(height: 16),
                       SizedBox(
                         height: 100,
@@ -241,7 +281,7 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildStockHorizontalList(BuildContext context, String title, List<Stock> stocks) {
@@ -269,6 +309,7 @@ class HomeScreen extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
+        onTap: () => context.push('/news/${news.id}'),
         contentPadding: const EdgeInsets.all(12),
         title: Text(
           news.title,
@@ -306,24 +347,27 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildIPOCard(BuildContext context, IPO ipo) {
-    return Container(
-      width: 180,
-      padding: const EdgeInsets.all(AppSpacing.m),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.bM,
-        border: Border.all(color: Theme.of(context).dividerColor.withAlpha(50)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(ipo.companyName, style: AppTypography.labelLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 4),
-          Text(ipo.dateRange, style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
-          const SizedBox(height: 4),
-          Text('₹${ipo.issuePrice}', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.bold)),
-        ],
+    return GestureDetector(
+      onTap: () => context.push('/ipo/${ipo.id}'),
+      child: Container(
+        width: 180,
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: AppRadius.bM,
+          border: Border.all(color: Theme.of(context).dividerColor.withAlpha(50)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(ipo.companyName, style: AppTypography.labelLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text(ipo.priceRange, style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
+            const SizedBox(height: 4),
+            Text(ipo.subscriptionStatus, style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.bold, color: AppColors.primary)),
+          ],
+        ),
       ),
     );
   }
@@ -358,7 +402,7 @@ class HomeScreen extends ConsumerWidget {
                   color: AppColors.warning.withAlpha(20),
                   borderRadius: AppRadius.bXs,
                 ),
-                child: Text(fund.risk, style: AppTypography.bodySmall.copyWith(color: AppColors.warning, fontSize: 10)),
+                child: Text(fund.risk.name.toUpperCase(), style: AppTypography.bodySmall.copyWith(color: AppColors.warning, fontSize: 10)),
               ),
             ],
           ),

@@ -11,6 +11,7 @@ import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
+import '../../core/utils/responsive_layout.dart';
 import 'package:intl/intl.dart';
 
 class BuyStockScreen extends ConsumerStatefulWidget {
@@ -114,28 +115,31 @@ class _BuyStockScreenState extends ConsumerState<BuyStockScreen> {
           appBar: AppBar(
             title: Text('Buy ${stock.symbol}'),
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildStockHeader(stock),
-                const SizedBox(height: 32),
-                _buildBalanceInfo(user?.balance ?? 0),
-                const SizedBox(height: 32),
-                _buildOrderForm(stock.currentPrice),
-                const SizedBox(height: 32),
-                _buildSummary(),
-                const SizedBox(height: 48),
-                ElevatedButton(
-                  onPressed: () => _placeOrder(stock.currentPrice),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.stockUp,
-                    minimumSize: const Size.fromHeight(56),
+          body: MaxWidthContainer(
+            maxWidth: 600,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.m),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildStockHeader(stock),
+                  const SizedBox(height: 32),
+                  _buildBalanceInfo(user?.balance ?? 0),
+                  const SizedBox(height: 32),
+                  _buildOrderForm(stock.currentPrice),
+                  const SizedBox(height: 32),
+                  _buildSummary(),
+                  const SizedBox(height: 48),
+                  ElevatedButton(
+                    onPressed: () => _placeOrder(stock.currentPrice),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.stockUp,
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    child: const Text('BUY'),
                   ),
-                  child: const Text('BUY'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app/providers/stock_provider.dart';
 import '../../app/providers/watchlist_provider.dart';
+import '../../app/providers/price_alert_provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_radius.dart';
@@ -11,6 +12,8 @@ import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
 import '../../models/stock.dart';
 import '../../models/watchlist.dart';
+import '../../models/price_alert.dart';
+import '../../core/utils/responsive_layout.dart';
 import './widgets/stock_chart.dart';
 import 'package:intl/intl.dart';
 
@@ -39,41 +42,144 @@ class StockDetailsScreen extends ConsumerWidget {
             title: Text(stock.symbol),
             actions: [
               IconButton(
+                icon: const Icon(Icons.notification_add_outlined),
+                onPressed: () => _showCreateAlert(context, ref, stock),
+              ),
+              IconButton(
                 icon: const Icon(Icons.share_outlined),
                 onPressed: () {},
               ),
               _WatchlistButton(stock: stock),
             ],
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.m),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _StockHeader(stock: stock),
-                      const SizedBox(height: 24),
-                      StockChart(symbol: stock.symbol, isUp: stock.isUp),
-                      const SizedBox(height: 32),
-                      _StockPerformance(stock: stock),
-                      const SizedBox(height: 32),
-                      _StockStats(stock: stock),
-                      const SizedBox(height: 32),
-                      _AboutCompany(stock: stock),
-                      const SizedBox(height: 32),
-                    ],
+          body: MaxWidthContainer(
+            child: Column(
+              children: [
+                Expanded(
+                  child: ResponsiveLayout(
+                    mobile: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.m),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _StockHeader(stock: stock),
+                          const SizedBox(height: 24),
+                          StockChart(symbol: stock.symbol, isUp: stock.isUp),
+                          const SizedBox(height: 32),
+                          _StockPerformance(stock: stock),
+                          const SizedBox(height: 32),
+                          _StockStats(stock: stock),
+                          const SizedBox(height: 32),
+                          _AboutCompany(stock: stock),
+                          const SizedBox(height: 32),
+                        ],
+                      ),
+                    ),
+                    desktop: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(AppSpacing.l),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _StockHeader(stock: stock),
+                                const SizedBox(height: 24),
+                                StockChart(symbol: stock.symbol, isUp: stock.isUp),
+                                const SizedBox(height: 32),
+                                _AboutCompany(stock: stock),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const VerticalDivider(width: 1),
+                        Expanded(
+                          flex: 2,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(AppSpacing.l),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _StockPerformance(stock: stock),
+                                const SizedBox(height: 32),
+                                _StockStats(stock: stock),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              _BottomActionBar(stock: stock),
-            ],
+                _BottomActionBar(stock: stock),
+              ],
+            ),
           ),
         );
       },
       loading: () => const Scaffold(body: LoadingWidget()),
       error: (err, _) => const Scaffold(body: AppErrorWidget(message: 'Error loading stock details')),
+    );
+  }
+
+  void _showCreateAlert(BuildContext context, WidgetRef ref, Stock stock) {
+    final controller = TextEditingController(text: stock.currentPrice.toStringAsFixed(2));
+    AlertCondition condition = AlertCondition.greaterThan;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('Set Alert for ${stock.symbol}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Notify me when price is'),
+              const SizedBox(height: 16),
+              DropdownButton<AlertCondition>(
+                value: condition,
+                isExpanded: true,
+                onChanged: (val) => setState(() => condition = val!),
+                items: const [
+                  DropdownMenuItem(value: AlertCondition.greaterThan, child: Text('Greater than')),
+                  DropdownMenuItem(value: AlertCondition.lessThan, child: Text('Less than')),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  prefixText: '₹',
+                  labelText: 'Target Price',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () {
+                final price = double.tryParse(controller.text);
+                if (price != null) {
+                  ref.read(priceAlertProvider.notifier).createAlert(
+                    symbol: stock.symbol,
+                    targetPrice: price,
+                    condition: condition,
+                  );
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Alert set successfully')),
+                  );
+                }
+              },
+              child: const Text('Set Alert'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -415,29 +521,31 @@ class _BottomActionBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => context.push('/sell/${stock.symbol}'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.stockDown,
-                  side: const BorderSide(color: AppColors.stockDown, width: 1.5),
+        child: MaxWidthContainer(
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => context.push('/sell/${stock.symbol}'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.stockDown,
+                    side: const BorderSide(color: AppColors.stockDown, width: 1.5),
+                  ),
+                  child: const Text('SELL'),
                 ),
-                child: const Text('SELL'),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => context.push('/buy/${stock.symbol}'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.stockUp,
+              const SizedBox(width: 16),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => context.push('/buy/${stock.symbol}'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.stockUp,
+                  ),
+                  child: const Text('BUY'),
                 ),
-                child: const Text('BUY'),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
