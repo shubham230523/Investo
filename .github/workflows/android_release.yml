@@ -1,11 +1,14 @@
-name: Build Android Release APK
+name: Build and Release Android APK
 
 on:
   push:
     branches:
       - master
       - main
-  workflow_dispatch: # Allows manual trigger from GitHub UI
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -29,12 +32,18 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        # This builds a release APK. 
-        # Note: If no keystore is configured in the project, this will be unsigned/debug-signed.
         run: flutter build apk --release
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
         with:
-          name: investo-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          tag_name: latest
+          name: Latest Build
+          body: |
+            Automated build of the latest version of Investo.
+            
+            **Commit**: ${{ github.sha }}
+            **Date**: ${{ github.event.head_commit.timestamp }}
+          files: build/app/outputs/flutter-apk/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
