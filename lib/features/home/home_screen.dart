@@ -58,137 +58,135 @@ class HomeScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               // Header
-          SliverAppBar(
-            floating: true,
-            pinned: true,
-            expandedHeight: 80,
-            title: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => context.go('/profile'),
-                  child: CircleAvatar(
-                    radius: 20,
-                    backgroundColor: AppColors.primary.withAlpha(20),
-                    child: const Icon(Icons.person_rounded, color: AppColors.primary),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+              SliverAppBar(
+                floating: true,
+                pinned: true,
+                expandedHeight: 80,
+                title: Row(
                   children: [
-                    Text(
-                      'Good Morning,',
-                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                    GestureDetector(
+                      onTap: () => context.go('/profile'),
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: AppColors.primary.withAlpha(20),
+                        child: const Icon(Icons.person_rounded, color: AppColors.primary),
+                      ),
                     ),
-                    Text(
-                      user?.name.split(' ').first ?? 'Investor',
-                      style: AppTypography.h3,
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Good Morning,',
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                        ),
+                        Text(
+                          user?.name.split(' ').first ?? 'Investor',
+                          style: AppTypography.h3,
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-            actions: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications_none_rounded),
-                    onPressed: () => context.push('/profile/notifications'),
-                  ),
-                  if (unreadCount > 0)
-                    Positioned(
-                      right: 12,
-                      top: 12,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: AppColors.error,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 12,
-                          minHeight: 12,
-                        ),
-                        child: Text(
-                          unreadCount > 9 ? '9+' : unreadCount.toString(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 7,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                actions: [
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.notifications_none_rounded),
+                        onPressed: () => context.push('/profile/notifications'),
                       ),
-                    ),
+                      if (unreadCount > 0)
+                        Positioned(
+                          right: 12,
+                          top: 12,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: AppColors.error,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 12,
+                              minHeight: 12,
+                            ),
+                            child: Text(
+                              unreadCount > 9 ? '9+' : unreadCount.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 7,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 8),
                 ],
               ),
-              const SizedBox(width: 8),
-            ],
-          ),
 
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                const SizedBox(height: 8),
-                
-                // Portfolio Summary
-                portfolioAsync.when(
-                  data: (portfolio) => PortfolioSummaryCard(
-                    portfolio: portfolio,
-                    onViewPortfolio: () => context.go('/portfolio'),
-                    onAddMoney: () {},
-                  ),
-                  loading: () => const ShimmerLoading(width: double.infinity, height: 180),
-                  error: (err, _) => const AppErrorWidget(message: 'Failed to load portfolio'),
-                ),
-                
-                const SizedBox(height: 32),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    const SizedBox(height: 8),
+                    
+                    // Portfolio Summary - Preserve Data
+                    if (portfolioAsync.hasValue)
+                      PortfolioSummaryCard(
+                        portfolio: portfolioAsync.value!,
+                        onViewPortfolio: () => context.go('/portfolio'),
+                        onAddMoney: () {},
+                      )
+                    else if (portfolioAsync.isLoading)
+                      const ShimmerLoading(width: double.infinity, height: 180)
+                    else
+                      const AppErrorWidget(message: 'Failed to load portfolio'),
+                    
+                    const SizedBox(height: 32),
 
-                // Market Indices
-                indicesAsync.when(
-                  data: (indices) => Column(
-                    children: [
-                      const SectionHeader(title: 'Market Indices'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 110,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: indices.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (context, index) => MarketIndexCard(index: indices[index]),
-                        ),
+                    // Market Indices - Preserve Data
+                    if (indicesAsync.hasValue)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Market Indices'),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: 110,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: indicesAsync.value!.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) => MarketIndexCard(index: indicesAsync.value![index]),
+                            ),
+                          ),
+                        ],
+                      )
+                    else if (indicesAsync.isLoading)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Market Indices'),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: 110,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: 3,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  loading: () => Column(
-                    children: [
-                      const SectionHeader(title: 'Market Indices'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 110,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: 3,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
-                        ),
-                      ),
-                    ],
-                  ),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
 
-                const SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
-                // Watchlist
-                watchlistAsync.when(
-                  data: (stocks) => stocks.isEmpty 
-                    ? const SizedBox.shrink()
-                    : Column(
+                    // Watchlist - Preserve Data
+                    if (watchlistAsync.hasValue && watchlistAsync.value!.isNotEmpty)
+                      Column(
                         children: [
                           SectionHeader(
                             title: 'Your Watchlist',
@@ -199,162 +197,118 @@ class HomeScreen extends ConsumerWidget {
                             height: 130,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
-                              itemCount: stocks.length,
+                              itemCount: watchlistAsync.value!.length,
                               separatorBuilder: (_, __) => const SizedBox(width: 12),
                               itemBuilder: (context, index) => StockMiniCard(
-                                stock: stocks[index],
-                                onTap: () => context.push('/stock/${stocks[index].symbol}'),
+                                stock: watchlistAsync.value![index],
+                                onTap: () => context.push('/stock/${watchlistAsync.value![index].symbol}'),
                               ),
                             ),
                           ),
                         ],
                       ),
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, __) => const SizedBox.shrink(),
+
+                    const SizedBox(height: 32),
+
+                    // Stock Sections - Preserve Data
+                    if (stocksAsync.hasValue)
+                      () {
+                        final allStocks = stocksAsync.value!;
+                        final gainers = [...allStocks]..sort((a, b) => b.changePercentage.compareTo(a.changePercentage));
+                        final losers = [...allStocks]..sort((a, b) => a.changePercentage.compareTo(b.changePercentage));
+                        final active = [...allStocks]..sort((a, b) => b.volume.compareTo(a.volume));
+
+                        return Column(
+                          children: [
+                            _buildStockHorizontalList(context, 'Top Gainers', gainers.take(6).toList()),
+                            const SizedBox(height: 32),
+                            _buildStockHorizontalList(context, 'Top Losers', losers.take(6).toList()),
+                            const SizedBox(height: 32),
+                            _buildStockHorizontalList(context, 'Most Active', active.take(6).toList()),
+                          ],
+                        );
+                      }()
+                    else if (stocksAsync.isLoading)
+                      Column(
+                        children: [
+                          _buildStockShimmer('Top Gainers'),
+                          const SizedBox(height: 32),
+                          _buildStockShimmer('Top Losers'),
+                        ],
+                      ),
+
+                    const SizedBox(height: 32),
+
+                    // Market News - Preserve Data
+                    if (newsAsync.hasValue)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Market News'),
+                          const SizedBox(height: 16),
+                          ...newsAsync.value!.map((item) => _buildNewsTile(context, item)),
+                        ],
+                      )
+                    else if (newsAsync.isLoading)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Market News'),
+                          const SizedBox(height: 16),
+                          const ShimmerLoading(width: double.infinity, height: 100),
+                        ],
+                      ),
+
+                    const SizedBox(height: 32),
+
+                    // IPOs
+                    if (iposAsync.hasValue && iposAsync.value!.isNotEmpty)
+                      Column(
+                        children: [
+                          SectionHeader(
+                            title: 'Upcoming IPOs',
+                            onActionPressed: () => context.push('/ipo'),
+                          ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: 100,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: iposAsync.value!.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) => _buildIPOCard(context, iposAsync.value![index]),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                    const SizedBox(height: 32),
+
+                    // Mutual Funds
+                    if (fundsAsync.hasValue && fundsAsync.value!.isNotEmpty)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Popular Mutual Funds'),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: 120,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: fundsAsync.value!.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) => _buildFundCard(context, fundsAsync.value![index]),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                    const SizedBox(height: 48),
+                  ]),
                 ),
-
-                const SizedBox(height: 32),
-
-                // Stock Sections (Gainers, Losers, etc.)
-                stocksAsync.when(
-                  data: (allStocks) {
-                    final gainers = [...allStocks]..sort((a, b) => b.changePercentage.compareTo(a.changePercentage));
-                    final losers = [...allStocks]..sort((a, b) => a.changePercentage.compareTo(b.changePercentage));
-                    final active = [...allStocks]..sort((a, b) => b.volume.compareTo(a.volume));
-
-                    return Column(
-                      children: [
-                        _buildStockHorizontalList(context, 'Top Gainers', gainers.take(6).toList()),
-                        const SizedBox(height: 32),
-                        _buildStockHorizontalList(context, 'Top Losers', losers.take(6).toList()),
-                        const SizedBox(height: 32),
-                        _buildStockHorizontalList(context, 'Most Active', active.take(6).toList()),
-                      ],
-                    );
-                  },
-                  loading: () => Column(
-                    children: [
-                      _buildStockShimmer('Top Gainers'),
-                      const SizedBox(height: 32),
-                      _buildStockShimmer('Top Losers'),
-                    ],
-                  ),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
-
-                const SizedBox(height: 32),
-
-                // Market News
-                newsAsync.when(
-                  data: (news) => Column(
-                    children: [
-                      const SectionHeader(title: 'Market News'),
-                      const SizedBox(height: 16),
-                      ...news.map((item) => _buildNewsTile(context, item)),
-                    ],
-                  ),
-                  loading: () => Column(
-                    children: [
-                      const SectionHeader(title: 'Market Indices'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 110,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: 3,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
-                        ),
-                      ),
-                    ],
-                  ),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
-
-                const SizedBox(height: 32),
-
-                // IPOs
-                iposAsync.when(
-                  data: (ipos) => Column(
-                    children: [
-                      SectionHeader(
-                        title: 'Upcoming IPOs',
-                        onActionPressed: () => context.push('/ipo'),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 100,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: ipos.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (context, index) => _buildIPOCard(context, ipos[index]),
-                        ),
-                      ),
-                    ],
-                  ),
-                  loading: () => Column(
-                    children: [
-                      const SectionHeader(title: 'Market Indices'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 110,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: 3,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
-                        ),
-                      ),
-                    ],
-                  ),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
-
-                const SizedBox(height: 32),
-
-                // Mutual Funds
-                fundsAsync.when(
-                  data: (funds) => Column(
-                    children: [
-                      const SectionHeader(title: 'Popular Mutual Funds'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 120,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: funds.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (context, index) => _buildFundCard(context, funds[index]),
-                        ),
-                      ),
-                    ],
-                  ),
-                  loading: () => Column(
-                    children: [
-                      const SectionHeader(title: 'Market Indices'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 110,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: 3,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
-                        ),
-                      ),
-                    ],
-                  ),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
-
-                const SizedBox(height: 48),
-              ]),
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-    )));
+    );
   }
 
   Widget _buildStockHorizontalList(BuildContext context, String title, List<Stock> stocks) {

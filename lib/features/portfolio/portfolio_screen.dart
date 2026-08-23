@@ -32,8 +32,9 @@ class PortfolioScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: portfolioAsync.when(
-        data: (portfolio) {
+      body: () {
+        if (portfolioAsync.hasValue) {
+          final portfolio = portfolioAsync.value!;
           if (portfolio.holdings.isEmpty) {
             return const EmptyWidget(
               title: 'No Holdings Yet',
@@ -115,21 +116,23 @@ class PortfolioScreen extends ConsumerWidget {
               ),
             ),
           );
-        },
-        loading: () => const SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.m),
-          child: Column(
-            children: [
-              ShimmerLoading(width: double.infinity, height: 150),
-              SizedBox(height: 32),
-              ShimmerLoading(width: double.infinity, height: 200),
-              SizedBox(height: 32),
-              ShimmerLoading(width: double.infinity, height: 100),
-            ],
-          ),
-        ),
-        error: (err, stack) => const AppErrorWidget(message: 'Failed to load portfolio'),
-      ),
+        } else if (portfolioAsync.isLoading) {
+          return const SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.m),
+            child: Column(
+              children: [
+                ShimmerLoading(width: double.infinity, height: 150),
+                SizedBox(height: 32),
+                ShimmerLoading(width: double.infinity, height: 200),
+                SizedBox(height: 32),
+                ShimmerLoading(width: double.infinity, height: 100),
+              ],
+            ),
+          );
+        } else {
+          return const AppErrorWidget(message: 'Failed to load portfolio');
+        }
+      }(),
     );
   }
 }

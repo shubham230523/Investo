@@ -31,120 +31,125 @@ class MarketsScreen extends ConsumerWidget {
             ref.invalidate(indicesProvider);
             await Future.delayed(const Duration(seconds: 1));
           },
-          child: stocksAsync.when(
-            data: (stocks) => SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.m),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Market Indices
-                  indicesAsync.when(
-                    data: (indices) => Column(
-                      children: [
-                        const SectionHeader(title: 'Market Indices'),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          height: 110,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: indices.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 12),
-                            itemBuilder: (context, index) => MarketIndexCard(index: indices[index]),
+          child: () {
+            // Check if we have data to show while loading
+            if (stocksAsync.hasValue) {
+              final stocks = stocksAsync.value!;
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(AppSpacing.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Market Indices - Preserve Data
+                    if (indicesAsync.hasValue)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Market Indices'),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: 110,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: indicesAsync.value!.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) => MarketIndexCard(index: indicesAsync.value![index]),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    loading: () => Column(
-                      children: [
-                        const SectionHeader(title: 'Market Indices'),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          height: 110,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: 3,
-                            separatorBuilder: (_, __) => const SizedBox(width: 12),
-                            itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                        ],
+                      )
+                    else if (indicesAsync.isLoading)
+                      Column(
+                        children: [
+                          const SectionHeader(title: 'Market Indices'),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: 110,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: 3,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+
+                    const SizedBox(height: 32),
+
+                    // Sector Performance
+                    const SectionHeader(title: 'Sector Performance'),
+                    const SizedBox(height: 16),
+                    _buildSectorPerformance(),
+
+                    const SizedBox(height: 32),
+
+                    // Top Gainers
+                    _buildStockSection(
+                      context,
+                      'Top Gainers',
+                      [...stocks]..sort((a, b) => b.changePercentage.compareTo(a.changePercentage)),
                     ),
-                    error: (_, __) => const SizedBox.shrink(),
-                  ),
 
-                  const SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
-                  // Sector Performance
-                  const SectionHeader(title: 'Sector Performance'),
-                  const SizedBox(height: 16),
-                  _buildSectorPerformance(),
+                    // Top Losers
+                    _buildStockSection(
+                      context,
+                      'Top Losers',
+                      [...stocks]..sort((a, b) => a.changePercentage.compareTo(b.changePercentage)),
+                    ),
 
-                  const SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
-                  // Top Gainers
-                  _buildStockSection(
-                    context,
-                    'Top Gainers',
-                    [...stocks]..sort((a, b) => b.changePercentage.compareTo(a.changePercentage)),
-                  ),
+                    // Most Active
+                    _buildStockSection(
+                      context,
+                      'Most Active',
+                      [...stocks]..sort((a, b) => b.volume.compareTo(a.volume)),
+                    ),
 
-                  const SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
-                  // Top Losers
-                  _buildStockSection(
-                    context,
-                    'Top Losers',
-                    [...stocks]..sort((a, b) => a.changePercentage.compareTo(b.changePercentage)),
-                  ),
+                    // 52 Week High
+                    _buildStockSection(
+                      context,
+                      '52 Week High',
+                      stocks.where((s) => s.currentPrice >= s.high52Week * 0.98).toList(),
+                    ),
 
-                  const SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
-                  // Most Active
-                  _buildStockSection(
-                    context,
-                    'Most Active',
-                    [...stocks]..sort((a, b) => b.volume.compareTo(a.volume)),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // 52 Week High
-                  _buildStockSection(
-                    context,
-                    '52 Week High',
-                    stocks.where((s) => s.currentPrice >= s.high52Week * 0.98).toList(),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // 52 Week Low
-                  _buildStockSection(
-                    context,
-                    '52 Week Low',
-                    stocks.where((s) => s.currentPrice <= s.low52Week * 1.02).toList(),
-                  ),
-                  
-                  const SizedBox(height: 32),
-                ],
-              ),
-            ),
-            loading: () => SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.m),
-              child: Column(
-                children: [
-                  const ShimmerLoading(width: double.infinity, height: 100),
-                  const SizedBox(height: 32),
-                  const ShimmerLoading(width: double.infinity, height: 90),
-                  const SizedBox(height: 32),
-                  _buildStockShimmer('Top Gainers'),
-                  const SizedBox(height: 32),
-                  _buildStockShimmer('Top Losers'),
-                ],
-              ),
-            ),
-            error: (err, _) => const AppErrorWidget(message: 'Failed to load market data'),
-          ),
+                    // 52 Week Low
+                    _buildStockSection(
+                      context,
+                      '52 Week Low',
+                      stocks.where((s) => s.currentPrice <= s.low52Week * 1.02).toList(),
+                    ),
+                    
+                    const SizedBox(height: 32),
+                  ],
+                ),
+              );
+            } else if (stocksAsync.isLoading) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.m),
+                child: Column(
+                  children: [
+                    const ShimmerLoading(width: double.infinity, height: 100),
+                    const SizedBox(height: 32),
+                    const ShimmerLoading(width: double.infinity, height: 90),
+                    const SizedBox(height: 32),
+                    _buildStockShimmer('Top Gainers'),
+                    const SizedBox(height: 32),
+                    _buildStockShimmer('Top Losers'),
+                  ],
+                ),
+              );
+            } else {
+              return const AppErrorWidget(message: 'Failed to load market data');
+            }
+          }(),
         ),
       ),
     );

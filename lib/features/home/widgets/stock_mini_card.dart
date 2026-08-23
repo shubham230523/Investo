@@ -87,7 +87,7 @@ class StockMiniCard extends StatelessWidget {
               ),
             ],
           ),
-        ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.95, 0.95)),
+        ),
       ),
     );
   }

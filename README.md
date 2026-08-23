@@ -2,6 +2,24 @@
 
 Investo is a modern, minimal, and professional Flutter application designed for stock market tracking and investment management. It features a clean feature-based architecture and a highly responsive UI suitable for phones, tablets, desktop, and web.
 
+## 🔗 Live Demo
+Experience the app live in your browser:
+**[https://shubham230523.github.io/Investo/](https://shubham230523.github.io/Investo/)**
+
+## 📱 Mobile App Preview
+
+| Splash & Login | Home (Light) | Home (Dark) |
+| :---: | :---: | :---: |
+| <img src="screenshots/splash_light.jpg" width="200" /> | <img src="screenshots/home_screen_light_1.jpg" width="200" /> | <img src="screenshots/home_screen_dark_1.jpg" width="200" /> |
+
+| Stock Details | Portfolio (Light) | Portfolio (Dark) |
+| :---: | :---: | :---: |
+| <img src="screenshots/stock_detail_light_1.jpg" width="200" /> | <img src="screenshots/portfolio_light_1.jpg" width="200" /> | <img src="screenshots/portfolio_screen_dark_1.jpg" width="200" /> |
+
+| Markets | Order Success | Account |
+| :---: | :---: | :---: |
+| <img src="screenshots/market_screen_light_1.jpg" width="200" /> | <img src="screenshots/order_success_light.jpg" width="200" /> | <img src="screenshots/account_light_1.jpg" width="200" /> |
+
 ## 🚀 Key Features
 
 - **Dynamic Market Engine**: Real-time simulated price fluctuations and portfolio updates.
@@ -9,7 +27,7 @@ Investo is a modern, minimal, and professional Flutter application designed for 
 - **Interactive Stock Charts**: Multi-timeframe price history (1D to MAX) with tooltips and fluid animations.
 - **Watchlist Management**: Multiple custom watchlists with drag-and-drop reordering.
 - **Trading Simulator**: Buy and Sell stocks with pending order states and real-time balance settlement.
-- **Intelligent Price Alerts**: Set triggers (e.g   ., Stock > ₹4,500) that generate automated system notifications.
+- **Intelligent Price Alerts**: Set triggers (e.g., Stock > ₹4,500) that generate automated system notifications.
 - **Discovery Hub**: Explore Trending Stocks, Top Gainers/Losers, Upcoming IPOs, and Popular Mutual Funds.
 - **Market Intelligence**: Integrated news feed with detailed financial articles.
 - **Robust Persistence**: All user data (holdings, orders, settings, alerts) is persisted locally.
