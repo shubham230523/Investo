@@ -5,7 +5,7 @@ import '../../app/providers/stock_provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_typography.dart';
-import '../../core/widgets/loading_widget.dart';
+import '../../core/widgets/shimmer_loading.dart';
 import '../../core/widgets/error_widget.dart';
 import '../../core/widgets/empty_widget.dart';
 import '../../core/utils/responsive_layout.dart';
@@ -116,7 +116,18 @@ class PortfolioScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const LoadingWidget(),
+        loading: () => const SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.m),
+          child: Column(
+            children: [
+              ShimmerLoading(width: double.infinity, height: 150),
+              SizedBox(height: 32),
+              ShimmerLoading(width: double.infinity, height: 200),
+              SizedBox(height: 32),
+              ShimmerLoading(width: double.infinity, height: 100),
+            ],
+          ),
+        ),
         error: (err, stack) => const AppErrorWidget(message: 'Failed to load portfolio'),
       ),
     );

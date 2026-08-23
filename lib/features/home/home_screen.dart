@@ -12,8 +12,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
-import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
+import '../../core/widgets/shimmer_loading.dart';
 import 'widgets/portfolio_summary_card.dart';
 import 'widgets/market_index_card.dart';
 import 'widgets/stock_mini_card.dart';
@@ -44,9 +44,20 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       body: MaxWidthContainer(
-        child: CustomScrollView(
-          slivers: [
-            // Header
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(portfolioProvider);
+            ref.invalidate(stocksProvider);
+            ref.invalidate(indicesProvider);
+            ref.invalidate(newsListProvider);
+            ref.invalidate(ipoListProvider);
+            ref.invalidate(mutualFundListProvider);
+            await Future.delayed(const Duration(seconds: 1));
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // Header
           SliverAppBar(
             floating: true,
             pinned: true,
@@ -130,7 +141,7 @@ class HomeScreen extends ConsumerWidget {
                     onViewPortfolio: () => context.go('/portfolio'),
                     onAddMoney: () {},
                   ),
-                  loading: () => const LoadingWidget(),
+                  loading: () => const ShimmerLoading(width: double.infinity, height: 180),
                   error: (err, _) => const AppErrorWidget(message: 'Failed to load portfolio'),
                 ),
                 
@@ -143,7 +154,7 @@ class HomeScreen extends ConsumerWidget {
                       const SectionHeader(title: 'Market Indices'),
                       const SizedBox(height: 16),
                       SizedBox(
-                        height: 100,
+                        height: 110,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: indices.length,
@@ -153,7 +164,21 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  loading: () => const SizedBox.shrink(),
+                  loading: () => Column(
+                    children: [
+                      const SectionHeader(title: 'Market Indices'),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        height: 110,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: 3,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                        ),
+                      ),
+                    ],
+                  ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
 
@@ -207,7 +232,13 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     );
                   },
-                  loading: () => const LoadingWidget(),
+                  loading: () => Column(
+                    children: [
+                      _buildStockShimmer('Top Gainers'),
+                      const SizedBox(height: 32),
+                      _buildStockShimmer('Top Losers'),
+                    ],
+                  ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
 
@@ -222,7 +253,21 @@ class HomeScreen extends ConsumerWidget {
                       ...news.map((item) => _buildNewsTile(context, item)),
                     ],
                   ),
-                  loading: () => const SizedBox.shrink(),
+                  loading: () => Column(
+                    children: [
+                      const SectionHeader(title: 'Market Indices'),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        height: 110,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: 3,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                        ),
+                      ),
+                    ],
+                  ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
 
@@ -248,7 +293,21 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  loading: () => const SizedBox.shrink(),
+                  loading: () => Column(
+                    children: [
+                      const SectionHeader(title: 'Market Indices'),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        height: 110,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: 3,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                        ),
+                      ),
+                    ],
+                  ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
 
@@ -271,7 +330,21 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  loading: () => const SizedBox.shrink(),
+                  loading: () => Column(
+                    children: [
+                      const SectionHeader(title: 'Market Indices'),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        height: 110,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: 3,
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (_, __) => const ShimmerLoading(width: 150, height: 110),
+                        ),
+                      ),
+                    ],
+                  ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
 
@@ -281,7 +354,7 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-    ));
+    )));
   }
 
   Widget _buildStockHorizontalList(BuildContext context, String title, List<Stock> stocks) {
@@ -408,6 +481,24 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStockShimmer(String title) {
+    return Column(
+      children: [
+        SectionHeader(title: title),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 130,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: 4,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (_, __) => const ShimmerLoading(width: 140, height: 130),
+          ),
+        ),
+      ],
     );
   }
 }

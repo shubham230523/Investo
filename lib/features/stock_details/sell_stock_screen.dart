@@ -11,6 +11,7 @@ import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
+import '../../core/widgets/trade_success_sheet.dart';
 import '../../core/utils/responsive_layout.dart';
 
 class SellStockScreen extends ConsumerStatefulWidget {
@@ -85,13 +86,17 @@ class _SellStockScreenState extends ConsumerState<SellStockScreen> {
     );
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Sell order placed for ${widget.stockSymbol}'),
-          backgroundColor: AppColors.success,
+      context.pop();
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        builder: (context) => TradeSuccessSheet(
+          symbol: widget.stockSymbol,
+          side: 'Sell',
+          quantity: qty,
         ),
       );
-      context.pop();
     }
   }
 

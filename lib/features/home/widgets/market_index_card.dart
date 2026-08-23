@@ -14,42 +14,64 @@ class MarketIndexCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUp = index.change >= 0;
     final color = isUp ? AppColors.stockUp : AppColors.stockDown;
+    final trendIcon = isUp ? Icons.trending_up_rounded : Icons.trending_down_rounded;
 
-    return Container(
-      width: 150,
-      padding: const EdgeInsets.all(AppSpacing.m),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: AppRadius.bM,
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withAlpha(50),
+    return Semantics(
+      label: '${index.name} Index, value ${index.value.toStringAsFixed(2)}, ${isUp ? 'up' : 'down'} by ${index.changePercentage.toStringAsFixed(2)}%',
+      child: Container(
+        width: 160, // Increased slightly
+        padding: const EdgeInsets.all(AppSpacing.m),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: AppRadius.bM,
+          border: Border.all(
+            color: Theme.of(context).dividerColor.withAlpha(50),
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            index.name,
-            style: AppTypography.labelMedium.copyWith(
-              color: AppColors.textSecondary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min, // Use min
+          children: [
+            Text(
+              index.name,
+              style: AppTypography.labelMedium.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 11, // Slightly smaller label
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            index.value.toStringAsFixed(2),
-            style: AppTypography.bodyLarge.copyWith(
-              fontWeight: FontWeight.bold,
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                index.value.toStringAsFixed(2),
+                style: AppTypography.bodyLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${isUp ? '+' : ''}${index.change.toStringAsFixed(2)} (${index.changePercentage.toStringAsFixed(2)}%)',
-            style: AppTypography.bodySmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(trendIcon, size: 12, color: color),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    '${isUp ? '+' : ''}${index.changePercentage.toStringAsFixed(2)}%',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -28,115 +28,127 @@ class PortfolioSummaryCard extends StatelessWidget {
 
     final isProfit = portfolio.totalReturns >= 0;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: AppRadius.bXl,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withAlpha(80),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Current Value',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: Colors.white.withAlpha(180),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    currencyFormat.format(portfolio.totalCurrentValue),
-                    style: AppTypography.h2.copyWith(
-                      color: Colors.white,
-                      fontSize: 28,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(50),
-                  borderRadius: AppRadius.bFull,
-                ),
-                child: Row(
+    return Semantics(
+      label: 'Portfolio Summary. Total current value is ${currencyFormat.format(portfolio.totalCurrentValue)}, with total returns of ${portfolio.totalReturnsPercentage.toStringAsFixed(2)}%.',
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: AppRadius.bXl,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withAlpha(80),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      isProfit ? Icons.trending_up : Icons.trending_down,
-                      color: isProfit ? Colors.greenAccent : Colors.redAccent,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
                     Text(
-                      '${isProfit ? '+' : ''}${portfolio.totalReturnsPercentage.toStringAsFixed(2)}%',
-                      style: AppTypography.labelMedium.copyWith(
+                      'Current Value',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: Colors.white.withAlpha(180),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      currencyFormat.format(portfolio.totalCurrentValue),
+                      style: AppTypography.h2.copyWith(
                         color: Colors.white,
+                        fontSize: 28,
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildMetric(
-                'Invested',
-                currencyFormat.format(portfolio.totalInvestedValue),
-              ),
-              _buildMetric(
-                'Returns',
-                '${isProfit ? '+' : ''}${currencyFormat.format(portfolio.totalReturns)}',
-                valueColor: isProfit ? Colors.greenAccent : Colors.redAccent,
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: onViewPortfolio,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(borderRadius: AppRadius.bM),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(50),
+                    borderRadius: AppRadius.bFull,
                   ),
-                  child: const Text('View Portfolio'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onAddMoney,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white, width: 1.5),
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(borderRadius: AppRadius.bM),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isProfit ? Icons.trending_up : Icons.trending_down,
+                        color: isProfit ? Colors.greenAccent : Colors.redAccent,
+                        size: 16,
+                        semanticLabel: isProfit ? 'Profit' : 'Loss',
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${isProfit ? '+' : ''}${portfolio.totalReturnsPercentage.toStringAsFixed(2)}%',
+                        style: AppTypography.labelMedium.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: const Text('Add Money'),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildMetric(
+                  'Invested',
+                  currencyFormat.format(portfolio.totalInvestedValue),
+                ),
+                _buildMetric(
+                  'Returns',
+                  '${isProfit ? '+' : ''}${currencyFormat.format(portfolio.totalReturns)}',
+                  valueColor: isProfit ? Colors.greenAccent : Colors.redAccent,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    label: 'View detailed portfolio',
+                    button: true,
+                    child: ElevatedButton(
+                      onPressed: onViewPortfolio,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primary,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: AppRadius.bM),
+                      ),
+                      child: const Text('View Portfolio'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Semantics(
+                    label: 'Add money to wallet',
+                    button: true,
+                    child: OutlinedButton(
+                      onPressed: onAddMoney,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white, width: 1.5),
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: AppRadius.bM),
+                      ),
+                      child: const Text('Add Money'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

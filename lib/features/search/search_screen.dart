@@ -6,7 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
-import '../../core/widgets/loading_widget.dart';
+import '../../core/widgets/shimmer_loading.dart';
 import '../../core/widgets/error_widget.dart';
 import '../../core/utils/responsive_layout.dart';
 import '../../models/stock.dart';
@@ -190,7 +190,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           },
         );
       },
-      loading: () => const LoadingWidget(),
+      loading: () => ListView.separated(
+        padding: const EdgeInsets.all(AppSpacing.m),
+        itemCount: 5,
+        separatorBuilder: (_, __) => const Divider(height: 1),
+        itemBuilder: (_, __) => const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: ShimmerLoading(width: double.infinity, height: 60),
+        ),
+      ),
       error: (err, _) => const AppErrorWidget(message: 'Error searching stocks'),
     );
   }

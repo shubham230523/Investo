@@ -91,48 +91,53 @@ class _FundTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: InkWell(
-        onTap: () => context.push('/mutual-fund/${fund.id}'),
-        borderRadius: AppRadius.bM,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          fund.name,
-                          style: AppTypography.labelLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          fund.amc ?? '',
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-                        ),
-                      ],
+    return Semantics(
+      label: '${fund.name} mutual fund, by ${fund.amc}. NAV ₹${fund.nav.toStringAsFixed(2)}, three year returns ${fund.returns3Y}%. Risk level is ${fund.risk.name}.',
+      button: true,
+      onTap: () => context.push('/mutual-fund/${fund.id}'),
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 16),
+        child: InkWell(
+          onTap: () => context.push('/mutual-fund/${fund.id}'),
+          borderRadius: AppRadius.bM,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fund.name,
+                            style: AppTypography.labelLarge,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            fund.amc ?? '',
+                            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  _RiskBadge(risk: fund.risk),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildMetric('NAV', '₹${fund.nav.toStringAsFixed(2)}'),
-                  _buildMetric('3Y Return', '${fund.returns3Y}%', valueColor: AppColors.success),
-                ],
-              ),
-            ],
+                    _RiskBadge(risk: fund.risk),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildMetric('NAV', '₹${fund.nav.toStringAsFixed(2)}'),
+                    _buildMetric('3Y Return', '${fund.returns3Y}%', valueColor: AppColors.success),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

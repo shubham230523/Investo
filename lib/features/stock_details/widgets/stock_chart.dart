@@ -8,7 +8,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_radius.dart';
 import '../../../core/constants/app_typography.dart';
-import '../../../core/widgets/loading_widget.dart';
+import '../../../core/widgets/shimmer_loading.dart';
 
 class StockChart extends ConsumerStatefulWidget {
   final String symbol;
@@ -38,7 +38,7 @@ class _StockChartState extends ConsumerState<StockChart> {
           height: 250,
           child: historyAsync.when(
             data: (history) => _buildChart(history, color),
-            loading: () => const Center(child: LoadingWidget()),
+            loading: () => const ShimmerLoading(width: double.infinity, height: 250),
             error: (_, __) => const Center(child: Text('Error loading chart')),
           ),
         ),

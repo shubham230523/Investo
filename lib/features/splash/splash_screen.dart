@@ -48,7 +48,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   Widget build(BuildContext context) {
     // Listen to startup completion
     ref.listen(startupProvider, (previous, next) {
-      next.whenData((_) => _navigateToNext());
+      next.when(
+        data: (_) => _navigateToNext(),
+        loading: () {},
+        error: (err, stack) {
+          // Log error and try to proceed to login
+          debugPrint('Startup Error: $err');
+          context.go('/login');
+        },
+      );
     });
 
     final isDark = Theme.of(context).brightness == Brightness.dark;

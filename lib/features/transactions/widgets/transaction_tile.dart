@@ -21,69 +21,74 @@ class TransactionTile extends StatelessWidget {
     final amountPrefix = isCredit ? '+' : '-';
     final amountColor = isCredit ? AppColors.stockUp : AppColors.stockDown;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.m),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _getTypeColor(transaction.type).withAlpha(20),
-                borderRadius: AppRadius.bS,
+    return Semantics(
+      label: 'Transaction: ${transaction.title}. Amount $amountPrefix₹${transaction.amount.toStringAsFixed(2)}. Status: ${transaction.status.name}.',
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: _getTypeColor(transaction.type).withAlpha(20),
+                    borderRadius: AppRadius.bS,
+                  ),
+                  child: Icon(
+                    _getTypeIcon(transaction.type),
+                    color: _getTypeColor(transaction.type),
+                  ),
+                ),
               ),
-              child: Icon(
-                _getTypeIcon(transaction.type),
-                color: _getTypeColor(transaction.type),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      transaction.title,
+                      style: AppTypography.labelLarge,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dateFormat.format(transaction.timestamp),
+                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    transaction.title,
-                    style: AppTypography.labelLarge,
+                    '$amountPrefix₹${transaction.amount.toStringAsFixed(2)}',
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: amountColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    dateFormat.format(transaction.timestamp),
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(transaction.status).withAlpha(20),
+                      borderRadius: AppRadius.bXs,
+                    ),
+                    child: Text(
+                      transaction.status.name.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                        color: _getStatusColor(transaction.status),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '$amountPrefix₹${transaction.amount.toStringAsFixed(2)}',
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: amountColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(transaction.status).withAlpha(20),
-                    borderRadius: AppRadius.bXs,
-                  ),
-                  child: Text(
-                    transaction.status.name.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 8,
-                      fontWeight: FontWeight.bold,
-                      color: _getStatusColor(transaction.status),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

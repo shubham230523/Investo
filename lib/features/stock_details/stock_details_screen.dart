@@ -42,10 +42,12 @@ class StockDetailsScreen extends ConsumerWidget {
             title: Text(stock.symbol),
             actions: [
               IconButton(
+                tooltip: 'Add Price Alert',
                 icon: const Icon(Icons.notification_add_outlined),
                 onPressed: () => _showCreateAlert(context, ref, stock),
               ),
               IconButton(
+                tooltip: 'Share stock details',
                 icon: const Icon(Icons.share_outlined),
                 onPressed: () {},
               ),
@@ -193,6 +195,7 @@ class _StockHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUp = stock.isUp;
     final color = isUp ? AppColors.stockUp : AppColors.stockDown;
+    final trendIcon = isUp ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,25 +236,33 @@ class _StockHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '₹${stock.currentPrice.toStringAsFixed(2)}',
-              style: AppTypography.h1.copyWith(fontSize: 32),
-            ),
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(
-                '${isUp ? '+' : ''}${stock.change.toStringAsFixed(2)} (${stock.changePercentage.toStringAsFixed(2)}%)',
-                style: AppTypography.bodyLarge.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.bold,
+        MergeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '₹${stock.currentPrice.toStringAsFixed(2)}',
+                style: AppTypography.h1.copyWith(fontSize: 32),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Icon(trendIcon, size: 16, color: color),
+                    const SizedBox(width: 2),
+                    Text(
+                      '${isUp ? '+' : ''}${stock.change.toStringAsFixed(2)} (${stock.changePercentage.toStringAsFixed(2)}%)',
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -270,17 +281,16 @@ class _StockPerformance extends StatelessWidget {
       children: [
         Text('Performance', style: AppTypography.h3),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: 3,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
           children: [
             _PerfItem(label: 'Open', value: '₹${stock.openPrice.toStringAsFixed(2)}'),
             _PerfItem(label: 'Prev. Close', value: '₹${stock.prevClosePrice.toStringAsFixed(2)}'),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
             _PerfItem(label: 'Day High', value: '₹${stock.highPrice.toStringAsFixed(2)}'),
             _PerfItem(label: 'Day Low', value: '₹${stock.lowPrice.toStringAsFixed(2)}'),
           ],
@@ -413,6 +423,7 @@ class _WatchlistButton extends ConsumerWidget {
     final isInAny = ref.watch(watchlistProvider.notifier).isStockInAnyWatchlist(stock.symbol);
 
     return IconButton(
+      tooltip: 'Manage in watchlists',
       icon: Icon(
         isInAny ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
         color: isInAny ? AppColors.primary : null,
@@ -446,6 +457,7 @@ class _WatchlistButton extends ConsumerWidget {
                       trailing: Icon(
                         isAdded ? Icons.check_circle_rounded : Icons.circle_outlined,
                         color: isAdded ? AppColors.primary : null,
+                        semanticLabel: isAdded ? 'Included' : 'Not included',
                       ),
                       onTap: () {
                         ref.read(watchlistProvider.notifier).toggleStock(wl.id, stock.symbol);
@@ -525,23 +537,31 @@ class _BottomActionBar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  onPressed: () => context.push('/sell/${stock.symbol}'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.stockDown,
-                    side: const BorderSide(color: AppColors.stockDown, width: 1.5),
+                child: Semantics(
+                  label: 'Sell ${stock.symbol}',
+                  button: true,
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/sell/${stock.symbol}'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.stockDown,
+                      side: const BorderSide(color: AppColors.stockDown, width: 1.5),
+                    ),
+                    child: const Text('SELL'),
                   ),
-                  child: const Text('SELL'),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: ElevatedButton(
-                  onPressed: () => context.push('/buy/${stock.symbol}'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.stockUp,
+                child: Semantics(
+                  label: 'Buy ${stock.symbol}',
+                  button: true,
+                  child: ElevatedButton(
+                    onPressed: () => context.push('/buy/${stock.symbol}'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.stockUp,
+                    ),
+                    child: const Text('BUY'),
                   ),
-                  child: const Text('BUY'),
                 ),
               ),
             ],

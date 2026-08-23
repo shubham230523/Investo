@@ -121,17 +121,23 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Widget _buildThemeOption(BuildContext context, String label, ThemeMode mode, ThemeMode current, SettingsNotifier notifier) {
-    return RadioListTile<ThemeMode>(
+    return ListTile(
       title: Text(label),
-      value: mode,
-      groupValue: current,
-      onChanged: (val) {
-        if (val != null) {
-          notifier.setThemeMode(val);
-          Navigator.pop(context);
-        }
+      leading: Radio<ThemeMode>(
+        value: mode,
+        groupValue: current,
+        onChanged: (val) {
+          if (val != null) {
+            notifier.setThemeMode(val);
+            Navigator.pop(context);
+          }
+        },
+        activeColor: AppColors.primary,
+      ),
+      onTap: () {
+        notifier.setThemeMode(mode);
+        Navigator.pop(context);
       },
-      activeColor: AppColors.primary,
     );
   }
 
@@ -182,17 +188,23 @@ class SettingsScreen extends ConsumerWidget {
             itemCount: languages.length,
             itemBuilder: (context, index) {
               final lang = languages[index];
-              return RadioListTile<String>(
+              return ListTile(
                 title: Text(lang),
-                value: lang,
-                groupValue: settings.language,
-                onChanged: (val) {
-                  if (val != null) {
-                    notifier.setLanguage(val);
-                    Navigator.pop(context);
-                  }
+                leading: Radio<String>(
+                  value: lang,
+                  groupValue: settings.language,
+                  onChanged: (val) {
+                    if (val != null) {
+                      notifier.setLanguage(val);
+                      Navigator.pop(context);
+                    }
+                  },
+                  activeColor: AppColors.primary,
+                ),
+                onTap: () {
+                  notifier.setLanguage(lang);
+                  Navigator.pop(context);
                 },
-                activeColor: AppColors.primary,
               );
             },
           ),

@@ -11,6 +11,7 @@ import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
+import '../../core/widgets/trade_success_sheet.dart';
 import '../../core/utils/responsive_layout.dart';
 import 'package:intl/intl.dart';
 
@@ -86,13 +87,17 @@ class _BuyStockScreenState extends ConsumerState<BuyStockScreen> {
     );
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Order placed for ${widget.stockSymbol}'),
-          backgroundColor: AppColors.success,
+      context.pop();
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        builder: (context) => TradeSuccessSheet(
+          symbol: widget.stockSymbol,
+          side: 'Buy',
+          quantity: qty,
         ),
       );
-      context.pop();
     }
   }
 

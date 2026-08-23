@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../app/providers/ipo_provider.dart';
 import '../../models/ipo.dart';
 import '../../core/constants/app_colors.dart';
@@ -85,72 +86,78 @@ class _IPOTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dateFormat = DateFormat('dd MMM');
     final statusColor = _getStatusColor(ipo.status);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: InkWell(
-        onTap: () => context.push('/ipo/\${ipo.id}'),
-        borderRadius: AppRadius.bM,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      ipo.companyName,
-                      style: AppTypography.labelLarge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: statusColor.withAlpha(20),
-                      borderRadius: AppRadius.bXs,
-                    ),
-                    child: Text(
-                      ipo.status.name.toUpperCase(),
-                      style: AppTypography.labelSmall.copyWith(
-                        color: statusColor,
-                        fontSize: 8,
+    return Semantics(
+      label: '${ipo.companyName} IPO, price range ${ipo.priceRange}. Status is ${ipo.status.name}. Subscription status is ${ipo.subscriptionStatus}.',
+      button: true,
+      onTap: () => context.push('/ipo/${ipo.id}'),
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 16),
+        child: InkWell(
+          onTap: () => context.push('/ipo/${ipo.id}'),
+          borderRadius: AppRadius.bM,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        ipo.companyName,
+                        style: AppTypography.labelLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildMetric('Price Range', ipo.priceRange),
-                  _buildMetric('Lot Size', '\${ipo.lotSize} Shares'),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '\${dateFormat.format(ipo.openDate)} - \${dateFormat.format(ipo.closeDate)}',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-                  ),
-                  if (ipo.status == IPOStatus.closed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusColor.withAlpha(20),
+                        borderRadius: AppRadius.bS,
+                      ),
+                      child: Text(
+                        ipo.status.name.toUpperCase(),
+                        style: AppTypography.labelSmall.copyWith(
+                          color: statusColor,
+                          fontSize: 8,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildMetric('Price Range', ipo.priceRange),
+                    _buildMetric('Lot Size', '${ipo.lotSize} Shares'),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     Text(
-                      'Sub: \${ipo.subscriptionStatus}',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      '${dateFormat.format(ipo.openDate)} - ${dateFormat.format(ipo.closeDate)}',
+                      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
                     ),
-                ],
-              ),
-            ],
+                    if (ipo.status == IPOStatus.closed)
+                      Text(
+                        'Sub: ${ipo.subscriptionStatus}',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -9,6 +9,7 @@ import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/error_widget.dart';
 import '../../core/widgets/empty_widget.dart';
 import '../../core/utils/responsive_layout.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../models/stock.dart';
 import '../../models/watchlist.dart';
 
@@ -214,7 +215,7 @@ class _WatchlistStocksList extends ConsumerWidget {
         return ReorderableListView.builder(
           padding: const EdgeInsets.symmetric(vertical: 8),
           itemCount: stocks.length,
-          onReorder: (oldIndex, newIndex) {
+          onReorderItem: (oldIndex, newIndex) {
             ref.read(watchlistProvider.notifier).reorderStocks(watchlist.id, oldIndex, newIndex);
           },
           itemBuilder: (context, index) {
@@ -281,6 +282,6 @@ class _StockTile extends ConsumerWidget {
           const Icon(Icons.drag_handle_rounded, color: AppColors.textSecondary, size: 20),
         ],
       ),
-    );
+    ).animate().fadeIn(duration: 400.ms).slideX(begin: 0.1, end: 0);
   }
 }
