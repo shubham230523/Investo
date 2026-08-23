@@ -23,9 +23,6 @@ class MockStorageService implements StorageService {
   final Map<String, dynamic> _data = {};
 
   @override
-  Future<void> init() async {}
-
-  @override
   bool getBool(String key, {bool defaultValue = false}) => _data[key] ?? defaultValue;
 
   @override

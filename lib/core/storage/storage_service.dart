@@ -2,13 +2,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class StorageService {
-  late final SharedPreferences _prefs;
+  final SharedPreferences _prefs;
 
-  Future<void> init() async {
-    // Mocking delay for initialization
-    await Future.delayed(const Duration(milliseconds: 500));
-    _prefs = await SharedPreferences.getInstance();
-  }
+  StorageService(this._prefs);
 
   Future<void> setBool(String key, bool value) async {
     await _prefs.setBool(key, value);
@@ -35,6 +31,7 @@ class StorageService {
   }
 }
 
+// This provider should be overridden in main() with an initialized instance
 final storageServiceProvider = Provider<StorageService>((ref) {
-  return StorageService();
+  throw UnimplementedError('storageServiceProvider must be overridden in main()');
 });

@@ -19,6 +19,8 @@ class TradeSuccessSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final actionVerb = side.toLowerCase() == 'buy' ? 'bought' : 'sold';
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
@@ -50,7 +52,7 @@ class TradeSuccessSheet extends StatelessWidget {
           ).animate().fadeIn(delay: 200.ms).moveY(begin: 10, end: 0),
           const SizedBox(height: 12),
           Text(
-            'You have successfully \${side.toLowerCase()}d \${quantity.toInt()} shares of \$symbol.',
+            'You have successfully $actionVerb ${quantity.toInt()} shares of $symbol.',
             textAlign: TextAlign.center,
             style: AppTypography.bodyLarge.copyWith(color: AppColors.textSecondary),
           ).animate().fadeIn(delay: 400.ms).moveY(begin: 10, end: 0),

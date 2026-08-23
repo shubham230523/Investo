@@ -9,7 +9,7 @@ Investo is a modern, minimal, and professional Flutter application designed for 
 - **Interactive Stock Charts**: Multi-timeframe price history (1D to MAX) with tooltips and fluid animations.
 - **Watchlist Management**: Multiple custom watchlists with drag-and-drop reordering.
 - **Trading Simulator**: Buy and Sell stocks with pending order states and real-time balance settlement.
-- **Intelligent Price Alerts**: Set triggers (e.g., Stock > ₹4,500) that generate automated system notifications.
+- **Intelligent Price Alerts**: Set triggers (e.g   ., Stock > ₹4,500) that generate automated system notifications.
 - **Discovery Hub**: Explore Trending Stocks, Top Gainers/Losers, Upcoming IPOs, and Popular Mutual Funds.
 - **Market Intelligence**: Integrated news feed with detailed financial articles.
 - **Robust Persistence**: All user data (holdings, orders, settings, alerts) is persisted locally.
